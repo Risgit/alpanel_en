@@ -1,4 +1,4 @@
-use std::collections::{HashSet, HashMap};
+use std::collections::HashSet;
 use std::sync::Mutex;
 use std::sync::LazyLock;
 use axum::{Json, http::HeaderMap, extract::Path};
@@ -308,7 +308,7 @@ pub async fn system_stat(
             in_phys.insert(pid);
         } else if let Some(val) = line.strip_prefix("cpu cores") {
             cores = parse_val(val).parse().unwrap_or(0);
-        } else if let Some(val) = line.strip_prefix("processor") {
+        } else if let Some(_val) = line.strip_prefix("processor") {
             logical += 1;
         }
     }
@@ -318,7 +318,7 @@ pub async fn system_stat(
     // CPU usage from /proc/stat
     let raw = parse_proc_stat();
     let usage_percent = {
-        let mut prev = PREV_CPU.lock().unwrap();
+        let prev = PREV_CPU.lock().unwrap();
         match (&*prev, &raw) {
             (Some(p), Some(r)) if r.total > p.total => {
                 let d_total = r.total - p.total;

@@ -13,16 +13,16 @@ fn ensure_site_dir(path: &str) -> AppResult<()> {
     let p = sanitize_path_pub(path)?;
     if !p.exists() {
         std::fs::create_dir_all(&p)
-            .map_err(|e| AppError::BadRequest(format!("创建站点根目录失败: {}", e)))?;
+            .map_err(|e| AppError::BadRequest(format!("Failed to create the site root directory: {}", e)))?;
     }
     let out = std::process::Command::new("chown")
         .args(["www:www", &p.to_string_lossy()])
         .output()
-        .map_err(|e| AppError::BadRequest(format!("设置站点目录属主失败: {}", e)))?;
+        .map_err(|e| AppError::BadRequest(format!("Failed to set the owner of the site directory: {}", e)))?;
     if !out.status.success() {
         let msg = String::from_utf8_lossy(&out.stderr);
         return Err(AppError::BadRequest(format!(
-            "设置站点目录属主失败: {}",
+            "Failed to set the owner of the site directory: {}",
             msg.trim()
         )));
     }
@@ -53,7 +53,7 @@ pub async fn get_site(
 ) -> AppResult<Json<SiteResponse>> {
     check_auth(&headers)?;
     let site = site_repository::get_site(id)
-        .ok_or_else(|| crate::errors::AppError::NotFound("站点不存在".into()))?;
+        .ok_or_else(|| crate::errors::AppError::NotFound("Site does not exist".into()))?;
     Ok(Json(site_repository::to_response(&site)))
 }
 
@@ -63,7 +63,7 @@ pub async fn get_site_files(
 ) -> AppResult<Json<crate::dto::site_dto::SiteFilesResponse>> {
     check_auth(&headers)?;
     let site = site_repository::get_site(id)
-        .ok_or_else(|| crate::errors::AppError::NotFound("站点不存在".into()))?;
+        .ok_or_else(|| crate::errors::AppError::NotFound("Site does not exist".into()))?;
     Ok(Json(crate::dto::site_dto::SiteFilesResponse {
         rewrite: crate::services::site_service::read_site_rewrite(&site.name),
         config: crate::services::site_service::read_site_config(&site),
@@ -77,7 +77,7 @@ pub async fn get_site_log(
 ) -> AppResult<Json<crate::dto::site_dto::SiteLogResponse>> {
     check_auth(&headers)?;
     let site = site_repository::get_site(id)
-        .ok_or_else(|| crate::errors::AppError::NotFound("站点不存在".into()))?;
+        .ok_or_else(|| crate::errors::AppError::NotFound("Site does not exist".into()))?;
     let log_type = params.get("type").map(|s| s.as_str()).unwrap_or("access");
     let log_type = if log_type == "error" { "error" } else { "access" };
     Ok(Json(crate::dto::site_dto::SiteLogResponse {
@@ -95,7 +95,7 @@ pub async fn create_site(
     }
     let id = site_repository::create_site(&body)?;
     let site = site_repository::get_site(id).ok_or_else(|| {
-        crate::errors::AppError::Internal("创建后无法读取站点".into())
+        crate::errors::AppError::Internal("Unable to read the site after creation".into())
     })?;
     if site.project_type.as_deref().unwrap_or("PHP") == "PHP" {
         crate::services::site_service::generate_site_vhost(
@@ -119,7 +119,7 @@ pub async fn update_site(
     check_auth(&headers)?;
     site_repository::update_site(id, &body)?;
     let site = site_repository::get_site(id).ok_or_else(|| {
-        crate::errors::AppError::Internal("无法读取站点".into())
+        crate::errors::AppError::Internal("Unable to read the site".into())
     })?;
     if body.status.is_some() && site.project_type.as_deref().unwrap_or("PHP") == "PHP" {
         crate::services::site_service::set_site_status(&site)?;
@@ -156,7 +156,7 @@ pub async fn delete_site(
 ) -> AppResult<Json<serde_json::Value>> {
     check_auth(&headers)?;
     let site = site_repository::get_site(id).ok_or_else(|| {
-        crate::errors::AppError::Internal("无法读取站点".into())
+        crate::errors::AppError::Internal("Unable to read the site".into())
     })?;
     site_repository::delete_site(id)?;
     crate::services::site_service::remove_site_vhost(&site)?;

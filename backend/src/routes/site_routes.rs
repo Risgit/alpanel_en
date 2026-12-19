@@ -1,4 +1,4 @@
-use axum::routing::{get, put};
+use axum::routing::get;
 use axum::Router;
 
 use crate::handlers::site_handler;

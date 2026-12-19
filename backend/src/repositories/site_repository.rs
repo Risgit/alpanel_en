@@ -33,17 +33,17 @@ pub fn create_site(req: &CreateSiteRequest) -> AppResult<i64> {
     use crate::errors::AppError;
     let path = req.path.trim().to_string();
     if path.is_empty() {
-        return Err(AppError::BadRequest("根目录不能为空".into()));
+        return Err(AppError::BadRequest("The root directory cannot be empty.".into()));
     }
     let first_domain = req.domains.first().map(|d| d.name.trim().to_string());
     let name = match &req.name {
         Some(n) if !n.trim().is_empty() => n.trim().to_string(),
         _ => match &first_domain {
             Some(d) => d.clone(),
-            None => return Err(AppError::BadRequest("站点名称或域名不能为空".into())),
+            None => return Err(AppError::BadRequest("Site name or domain name cannot be empty".into())),
         },
     };
-    let conn = db_conn().ok_or_else(|| AppError::Internal("数据库不可用".into()))?;
+    let conn = db_conn().ok_or_else(|| AppError::Internal("Database unavailable".into()))?;
     let addtime = now_string();
     let status = req.status.clone().unwrap_or_else(|| "0".into());
     let project_type = req.project_type.clone().unwrap_or_else(|| "PHP".into());
@@ -97,7 +97,7 @@ pub fn list_sites(project_type: Option<&str>) -> Vec<Site> {
         Ok(s) => s,
         Err(_) => return vec![],
     };
-    let mut rows = match project_type {
+    let rows = match project_type {
         Some(pt) => stmt.query([pt]),
         None => stmt.query([]),
     };
@@ -123,9 +123,9 @@ pub fn get_site(id: i64) -> Option<Site> {
 pub fn update_site(id: i64, req: &UpdateSiteRequest) -> AppResult<()> {
     use crate::errors::AppError;
     if get_site(id).is_none() {
-        return Err(AppError::NotFound("站点不存在".into()));
+        return Err(AppError::NotFound("Site does not exist".into()));
     }
-    let conn = db_conn().ok_or_else(|| AppError::Internal("数据库不可用".into()))?;
+    let conn = db_conn().ok_or_else(|| AppError::Internal("Database unavailable".into()))?;
     if let Some(name) = &req.name {
         if !name.trim().is_empty() {
             conn.execute("UPDATE sites SET name = ?1 WHERE id = ?2", [name, &id.to_string()])
@@ -181,7 +181,7 @@ pub fn update_site(id: i64, req: &UpdateSiteRequest) -> AppResult<()> {
 
 pub fn delete_site(id: i64) -> AppResult<()> {
     use crate::errors::AppError;
-    let conn = db_conn().ok_or_else(|| AppError::Internal("数据库不可用".into()))?;
+    let conn = db_conn().ok_or_else(|| AppError::Internal("Database unavailable".into()))?;
     conn.execute("DELETE FROM domain WHERE pid = ?", [id.to_string()])
         .ok();
     conn.execute("DELETE FROM sites WHERE id = ?", [id.to_string()])

@@ -1,6 +1,5 @@
 use std::net::SocketAddr;
 
-use tracing::info;
 
 mod config;
 mod db;
@@ -46,8 +45,9 @@ async fn main() {
 
     db::pool::init_db();
 
-    // 首次初始化：用 .env 中的初始账号密码作为 users 表的初始记录（仅当表为空时）
-    // .env 仅作为安装后查看初始账号密码的用途，用户改密后 .env 不再生效
+// Initial initialization: Use the initial username and password from .env as the initial record for the users table (only if the table is empty)
+
+// .env is only used to view the initial username and password after installation; it will no longer be effective after the user changes the password.
     crate::repositories::user_repository::init_user(&panel_user, &panel_password);
 
     let app = routes::routes().fallback(frontend::serve_frontend);

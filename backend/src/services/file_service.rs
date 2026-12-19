@@ -74,7 +74,7 @@ fn strip_drive_prefix(resolved: &str, input: &str) -> String {
 }
 
 fn clean_path(path: PathBuf) -> PathBuf {
-    let s = path.to_string_lossy().to_string();
+    let _s = path.to_string_lossy().to_string();
     #[cfg(windows)]
     {
         let s = s.trim_start_matches("\\\\?\\");
@@ -788,9 +788,9 @@ pub fn file_stat(path_str: &str) -> AppResult<FileStatResponse> {
 
     let (md5, sha1, sha256) = if is_dir {
         (
-            "目录不计算".to_string(),
-            "目录不计算".to_string(),
-            "目录不计算".to_string(),
+            "Directory not included in calculation".to_string(),
+			"Directory not included in calculation".to_string(),
+			"Directory not included in calculation".to_string(),
         )
     } else {
         hash_file(&path).unwrap_or((String::new(), String::new(), String::new()))

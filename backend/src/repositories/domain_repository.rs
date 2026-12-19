@@ -10,9 +10,9 @@ pub fn create_domain(pid: i64, name: &str, port: Option<i64>) -> AppResult<i64> 
     use crate::errors::AppError;
     let name = name.trim().to_string();
     if name.is_empty() {
-        return Err(AppError::BadRequest("域名不能为空".into()));
+        return Err(AppError::BadRequest("Domain name cannot be empty".into()));
     }
-    let conn = db_conn().ok_or_else(|| AppError::Internal("数据库不可用".into()))?;
+    let conn = db_conn().ok_or_else(|| AppError::Internal("Database unavailable".into()))?;
     let addtime = now_string();
     conn.execute(
         "INSERT INTO domain (pid, name, port, addtime) VALUES (?1, ?2, ?3, ?4)",

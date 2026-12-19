@@ -52,7 +52,7 @@ pub fn generate_site_vhost(
 ) -> AppResult<()> {
     let template_path = format!("{}/site.conf", VHOST_TEMPLATE_DIR);
     let template = std::fs::read_to_string(&template_path)
-        .map_err(|e| AppError::Internal(format!("读取站点模板失败: {}", e)))?;
+        .map_err(|e| AppError::Internal(format!("Failed to read site template: {}", e)))?;
 
     let listen_ports = build_listen_ports(domains);
     let domains_line = build_domains(domains);
@@ -77,22 +77,22 @@ pub fn generate_site_vhost(
 
     let nginx_dir = std::path::Path::new(VHOST_NGINX_DIR);
     std::fs::create_dir_all(nginx_dir).map_err(|e| {
-        AppError::Internal(format!("创建站点配置目录失败: {}", e))
+        AppError::Internal(format!("Failed to create site configuration directory: {}", e))
     })?;
     std::fs::write(
         nginx_dir.join(format!("{}.conf", site_name)),
         content,
     )
-    .map_err(|e| AppError::Internal(format!("写入站点配置失败: {}", e)))?;
+    .map_err(|e| AppError::Internal(format!("Failed to write site configuration: {}", e)))?;
 
     let rewrite_dir = std::path::Path::new(VHOST_REWRITE_DIR);
     std::fs::create_dir_all(rewrite_dir).map_err(|e| {
-        AppError::Internal(format!("创建伪静态目录失败: {}", e))
+        AppError::Internal(format!("Failed to create pseudo-static directory: {}", e))
     })?;
     let rewrite_path = rewrite_dir.join(format!("{}.conf", site_name));
     if !rewrite_path.exists() {
         std::fs::write(&rewrite_path, "").map_err(|e| {
-            AppError::Internal(format!("创建伪静态文件失败: {}", e))
+            AppError::Internal(format!("Failed to create pseudo-static file: {}", e))
         })?;
     }
 
@@ -165,7 +165,7 @@ pub fn remove_site_vhost(site: &crate::models::site::Site) -> AppResult<()> {
         let path = std::path::Path::new(p);
         if path.exists() {
             std::fs::remove_file(path)
-                .map_err(|e| AppError::Internal(format!("删除站点配置文件失败: {}", e)))?;
+                .map_err(|e| AppError::Internal(format!("Failed to delete site configuration file: {}", e)))?;
         }
     }
     Ok(())
@@ -191,12 +191,12 @@ pub fn set_site_phpversion(site: &crate::models::site::Site, new_version: &str) 
     let project_type = site.project_type.as_deref().unwrap_or("PHP");
     let conf_path = vhost_conf_path(project_type, &site.name);
     let content = std::fs::read_to_string(&conf_path)
-        .map_err(|e| AppError::Internal(format!("读取站点配置文件失败: {}", e)))?;
+        .map_err(|e| AppError::Internal(format!("Failed to read site configuration file: {}", e)))?;
     let tag = php_version_tag(Some(new_version));
     let new_content = set_php_version_in_conf(&content, &tag);
     if new_content != content {
         std::fs::write(&conf_path, new_content)
-            .map_err(|e| AppError::Internal(format!("写入站点配置文件失败: {}", e)))?;
+            .map_err(|e| AppError::Internal(format!("Failed to write site configuration file: {}", e)))?;
         reload_nginx()?;
     }
     Ok(())
@@ -214,11 +214,11 @@ pub fn reload_nginx() -> AppResult<()> {
         let out = std::process::Command::new("kill")
             .args(["-HUP", &pid.to_string()])
             .output()
-            .map_err(|e| AppError::Internal(format!("reload nginx 失败: {}", e)))?;
+            .map_err(|e| AppError::Internal(format!("reload nginx fail: {}", e)))?;
         if !out.status.success() {
             let msg = String::from_utf8_lossy(&out.stderr);
             return Err(AppError::Internal(format!(
-                "reload nginx 失败: {}",
+                "reload nginx fail: {}",
                 msg.trim()
             )));
         }
@@ -229,7 +229,7 @@ pub fn reload_nginx() -> AppResult<()> {
 pub fn set_site_status(site: &crate::models::site::Site) -> AppResult<()> {    let project_type = site.project_type.as_deref().unwrap_or("PHP");
     let conf_path = vhost_conf_path(project_type, &site.name);
     let content = std::fs::read_to_string(&conf_path)
-        .map_err(|e| AppError::Internal(format!("读取站点配置文件失败: {}", e)))?;
+        .map_err(|e| AppError::Internal(format!("Failed to read site configuration file: {}", e)))?;
     let target = if site.status.as_deref() == Some("0") {
         STOP_PATH.to_string()
     } else {
@@ -253,7 +253,7 @@ pub fn set_site_status(site: &crate::models::site::Site) -> AppResult<()> {    l
         .collect::<Vec<_>>()
         .join("\n");
     std::fs::write(&conf_path, new_content)
-        .map_err(|e| AppError::Internal(format!("写入站点配置文件失败: {}", e)))?;
+        .map_err(|e| AppError::Internal(format!("Failed to write to the site configuration file: {}", e)))?;
     reload_nginx()?;
     Ok(())
 }

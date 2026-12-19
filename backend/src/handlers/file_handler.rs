@@ -81,8 +81,8 @@ pub async fn dir_size(
     match result {
         Ok(Ok(Ok(size))) => Ok(Json(DirSizeResponse { size })),
         Ok(Ok(Err(e))) => Err(e),
-        Ok(Err(_)) => Err(AppError::BadRequest("计算目录大小失败".to_string())),
-        Err(_) => Err(AppError::BadRequest("计算超时（30秒），目录过大".to_string())),
+        Ok(Err(_)) => Err(AppError::BadRequest("Failed to calculate directory size".to_string())),
+		Err(_) => Err(AppError::BadRequest("Calculation timed out (30 seconds); directory is too large".to_string())),
     }
 }
 
@@ -159,8 +159,8 @@ pub async fn stat(
     match result {
         Ok(Ok(Ok(stat))) => Ok(Json(stat)),
         Ok(Ok(Err(e))) => Err(e),
-        Ok(Err(_)) => Err(AppError::BadRequest("计算文件属性失败".to_string())),
-        Err(_) => Err(AppError::BadRequest("计算超时（60秒），文件过大".to_string())),
+        Ok(Err(_)) => Err(AppError::BadRequest("Failed to calculate file attributes".to_string())),
+		Err(_) => Err(AppError::BadRequest("Calculation timed out (60 seconds); the file is too large".to_string())),
     }
 }
 

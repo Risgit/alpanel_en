@@ -30,8 +30,8 @@ pub async fn list_plugins(headers: HeaderMap) -> AppResult<Json<Vec<PluginInfo>>
         std::process::Command::new("alp")
             .arg("51")
             .output()
-    }).await.map_err(|_| crate::errors::AppError::Internal("无法执行 alp 命令".into()))?
-    .map_err(|e| crate::errors::AppError::Internal(format!("alp 执行失败: {}", e)))?;
+    }).await.map_err(|_| crate::errors::AppError::Internal("Unable to execute the 'alp' command".into()))?
+    .map_err(|e| crate::errors::AppError::Internal(format!("alp Execution failed: {}", e)))?;
 
     if !output.status.success() {
         return Ok(Json(Vec::new()));
@@ -49,16 +49,16 @@ pub async fn remote_plugins() -> AppResult<Json<Vec<PluginInfo>>> {
         std::process::Command::new("alp")
             .arg("52")
             .output()
-    }).await.map_err(|_| crate::errors::AppError::Internal("无法执行 alp 命令".into()))?
-    .map_err(|e| crate::errors::AppError::Internal(format!("alp 执行失败: {}", e)))?;
+    }).await.map_err(|_| crate::errors::AppError::Internal("Unable to execute the 'alp' command".into()))?
+    .map_err(|e| crate::errors::AppError::Internal(format!("alp Execution failed: {}", e)))?;
 
     if !output.status.success() {
-        return Err(crate::errors::AppError::Internal("获取远程插件列表失败".into()));
+        return Err(crate::errors::AppError::Internal("Failed to retrieve the list of remote plugins".into()));
     }
 
     let stdout = String::from_utf8_lossy(&output.stdout);
     let plugins: Vec<PluginInfo> = serde_json::from_str(stdout.trim())
-        .map_err(|_| crate::errors::AppError::Internal("解析插件列表失败".into()))?;
+        .map_err(|_| crate::errors::AppError::Internal("Failed to parse the plugin list".into()))?;
 
     Ok(Json(plugins))
 }
@@ -81,10 +81,10 @@ pub async fn action(
     check_auth(&headers)?;
 
     if !valid_name(&name) {
-        return Err(crate::errors::AppError::BadRequest("非法插件名".into()));
+        return Err(crate::errors::AppError::BadRequest("Illegal plugin name".into()));
     }
     if !valid_method(&method) {
-        return Err(crate::errors::AppError::BadRequest("非法方法名".into()));
+        return Err(crate::errors::AppError::BadRequest("Invalid method name".into()));
     }
 
     // whitelist: fixed methods + plugin-defined func
@@ -98,7 +98,7 @@ pub async fn action(
     let allowed: HashSet<&str> = FIXED_METHODS.iter().copied().collect();
     let extra_methods: HashSet<&str> = extra.split('|').filter(|s| !s.is_empty()).collect();
     if !allowed.contains(method.as_str()) && !extra_methods.contains(method.as_str()) {
-        return Err(crate::errors::AppError::BadRequest(format!("不允许的方法: {}", method)));
+        return Err(crate::errors::AppError::BadRequest(format!("Method Not Allowed: {}", method)));
     }
 
     let args = if body.is_empty() {
@@ -114,17 +114,17 @@ pub async fn action(
             std::process::Command::new("alp")
                 .args(["53", &name])
                 .output()
-        }).await.map_err(|_| crate::errors::AppError::Internal("执行失败".into()))?
-        .map_err(|e| crate::errors::AppError::Internal(format!("alp 执行失败: {}", e)))?,
+        }).await.map_err(|_| crate::errors::AppError::Internal("Execution failed".into()))?
+        .map_err(|e| crate::errors::AppError::Internal(format!("alp Execution failed: {}", e)))?,
         "uninstall" => tokio::task::spawn_blocking(move || {
             std::process::Command::new("alp")
                 .args(["54", &name])
                 .output()
-        }).await.map_err(|_| crate::errors::AppError::Internal("执行失败".into()))?
-        .map_err(|e| crate::errors::AppError::Internal(format!("alp 执行失败: {}", e)))?,
+        }).await.map_err(|_| crate::errors::AppError::Internal("Execution failed".into()))?
+        .map_err(|e| crate::errors::AppError::Internal(format!("alp Execution failed: {}", e)))?,
         _ => {
             if !sh_path.exists() {
-                return Err(crate::errors::AppError::NotFound("插件脚本不存在".into()));
+                return Err(crate::errors::AppError::NotFound("The plugin script does not exist.".into()));
             }
             let sh_path = sh_path.clone();
             let method = method.clone();
@@ -136,8 +136,8 @@ pub async fn action(
                     cmd.env("PLUGIN_ARGS", &args);
                 }
                 cmd.output()
-            }).await.map_err(|_| crate::errors::AppError::Internal("执行失败".into()))?
-            .map_err(|_| crate::errors::AppError::Internal("无法执行脚本".into()))?
+            }).await.map_err(|_| crate::errors::AppError::Internal("Execution failed".into()))?
+            .map_err(|_| crate::errors::AppError::Internal("Unable to execute script".into()))?
         }
     };
 

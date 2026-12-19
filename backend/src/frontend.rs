@@ -23,7 +23,7 @@ async fn serve_index() -> Response {
             .into_response(),
         Err(_) => Response::builder()
             .status(StatusCode::SERVICE_UNAVAILABLE)
-            .body(Body::from("前端资源未找到，请确保 dist 目录位于二进制同目录下"))
+            .body(Body::from("Frontend resources not found; please ensure the 'dist' directory is located in the same directory as the binary"))
             .unwrap()
             .into_response(),
     }

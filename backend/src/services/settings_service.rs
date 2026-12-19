@@ -61,8 +61,8 @@ pub fn update_settings(body: SettingsUpdate) -> (SettingsResponse, bool) {
 
     let port_changed = changes.contains_key("PANEL_PORT");
 
-    // 账号/密码一律写入 users 表，不再写入 .env
-    // .env 仅保留安装时的初始账号密码供查看
+// All accounts/passwords are now stored in the `users` table instead of the `.env` file.
+// The `.env` file retains only the initial account credentials from the time of installation, for reference purposes.
     let current_user = user_repository::get_user_by_username(&cfg.panel_user);
     if let Some(user) = current_user {
         if let Some(id) = user.id {

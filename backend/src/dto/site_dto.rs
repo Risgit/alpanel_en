@@ -83,8 +83,8 @@ pub struct ProjectTypeInfo {
 
 pub fn project_type_list() -> Vec<ProjectTypeInfo> {
     vec![
-        ProjectTypeInfo { name: "PHP".into(), title: "普通项目".into(), visibled: 1 },
-        ProjectTypeInfo { name: "Other".into(), title: "其它项目".into(), visibled: 1 },
-        ProjectTypeInfo { name: "Proxy".into(), title: "反向代理".into(), visibled: 0 },
+        ProjectTypeInfo { name: "PHP".into(), title: "Standard Project".into(), visibled: 1 },
+		ProjectTypeInfo { name: "Other".into(), title: "Other Project".into(), visibled: 1 },
+		ProjectTypeInfo { name: "Proxy".into(), title: "Reverse Proxy".into(), visibled: 0 },
     ]
 }
